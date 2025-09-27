@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard - TraderCash</title>
+  <link rel="stylesheet" href="style.css" />
+  <script type="module" src="supabase.js"></script>
+</head>
+<body>
+  <h2>Simulación de Trading</h2>
+  <form id="trade-form">
+    <select id="asset">
+      <option value="BTC">BTC</option>
+      <option value="ETH">ETH</option>
+    </select>
+    <select id="type">
+      <option value="buy">Comprar</option>
+      <option value="sell">Vender</option>
+    </select>
+    <input type="number" id="amount" placeholder="Cantidad" required />
+    <input type="number" id="price" placeholder="Precio" required />
+    <button type="submit">Ejecutar</button>
+  </form>
+  <ul id="trades"></ul>
+  <script type="module">
+    import { supabase } from './supabase.js';
+    const form = document.getElementById('trade-form');
+    const tradesList = document.getElementById('trades');
+
+    async function loadTrades() {
+      let { data, error } = await supabase.from('trades').select('*').order('id', { ascending: false });
+      if (!error) {
+        tradesList.innerHTML = data.map(t => `<li>${t.type.toUpperCase()} ${t.amount} ${t.asset} a ${t.price}</li>`).join('');
+      }
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const { error } = await supabase.from('trades').insert([{
+        asset: document.getElementById('asset').value,
+        type: document.getElementById('type').value,
+        amount: document.getElementById('amount').value,
+        price: document.getElementById('price').value
+      }]);
+      if (error) alert(error.message);
+      else {
+        alert('Operación registrada');
+        loadTrades();
+      }
+    });
+
+    loadTrades();
+  </script>
+</body>
+</html>
